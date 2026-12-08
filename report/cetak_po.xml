@@ -275,25 +275,22 @@
                                             <div style="font-size: 10px; color: #1a56db; font-weight: 600; margin-top: 2px;">[ Digitally Signed ]</div>
                                         </td>
 
-                                        <!-- Validated By: Manager SCM (Anwar Wijaya) with Stamp AGI (muncul setelah approval) -->
-                                        <td style="width: 50%; text-align: center; vertical-align: top; padding: 10px; position: relative;">
+                                        <!-- Validated By: Manager SCM (Anwar Wijaya) (muncul setelah approval) -->
+                                        <td style="width: 50%; text-align: center; vertical-align: top; padding: 10px;">
                                             <div style="font-size: 13px; font-weight: bold; color: #232A44; margin-bottom: 2px;">Validated By,</div>
                                             <div style="font-size: 12px; color: #555; margin-bottom: 6px;">Manager SCM</div>
                                             <t t-if="doc.state in ['purchase', 'done']">
                                                 <t t-set="qr_val_approved" t-value="'DISETUJUI (APPROVED) SECARA DIGITAL' + chr(10) + 'Dokumen: Purchase Order' + chr(10) + 'No. PO: ' + (doc.name or '-') + chr(10) + 'Tanggal: ' + ((doc.date_approve or doc.date_order) and (doc.date_approve or doc.date_order).strftime('%d/%m/%Y') or '-') + chr(10) + 'Oleh: Anwar Wijaya' + chr(10) + 'Jabatan: Manager SCM' + chr(10) + 'PT Aston Graphindo Indonesia' + chr(10) + 'Status: Approved'"/>
-                                                <div style="position: relative; width: 160px; height: 85px; margin: 0 auto;">
+                                                <div style="margin: 0 auto; width: 85px; height: 85px;">
                                                     <img t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s' % ('QR', quote_plus(qr_val_approved), 120, 120)" 
                                                          style="width: 85px; height: 85px; display: block; margin: 0 auto;" 
                                                          alt="QR Signature Approval"/>
-                                                    <img src="/agi_report/static/src/img/agi_stamp.png" 
-                                                         style="position: absolute; top: 18px; left: 45px; width: 125px; opacity: 0.82; -webkit-transform: rotate(-6deg); transform: rotate(-6deg);" 
-                                                         alt="Stamp AGI"/>
                                                 </div>
                                                 <div style="font-size: 13px; font-weight: bold; margin-top: 6px; color: #111;">Anwar Wijaya</div>
                                                 <div style="font-size: 10px; color: #1a56db; font-weight: 600; margin-top: 2px;">[ Digitally Approved ]</div>
                                             </t>
                                             <t t-else="">
-                                                <div style="width: 160px; height: 85px; margin: 0 auto;"></div>
+                                                <div style="width: 85px; height: 85px; margin: 0 auto;"></div>
                                                 <div style="font-size: 13px; font-weight: bold; margin-top: 6px; color: #111;">Anwar Wijaya</div>
                                             </t>
                                         </td>
