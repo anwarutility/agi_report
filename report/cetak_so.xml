@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="paperformat_a4_cetak_so" model="report.paperformat">
+            <field name="name">A4 Cetak SO</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">10</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">10</field>
+            <field name="dpi">96</field>
+        </record>
+
+        <record id="action_print_cetak_so" model="ir.actions.report">
+            <field name="name">Cetak SO</field>
+            <field name="model">sale.order</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">agi_report.report_cetak_so</field>
+            <field name="report_file">agi_report.report_cetak_so</field>
+            <field name="print_report_name">(object.state in ('draft', 'sent') and 'Nota - %s' % (object.partner_id.name + ' - ' + object.name)) or ('Nota - %s' % (object.partner_id.name + ' - ' + object.name))</field>
+            <field name="binding_model_id" ref="sale.model_sale_order"/>
+            <field name="paperformat_id" ref="agi_report.paperformat_a4_cetak_so"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <template id="report_cetak_so">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="web.basic_layout">
+                        <style>
+                            td {
+                            border-style : hidden;
+                            }
+                            .td1{
+                            padding : 10px;
+                            }
+                            .col-xs-6{
+                                position: relative;
+                                min-height: 1px;
+                                padding-left: 15px;
+                                padding-right: 15px;
+                            }
+                            .container {
+                                display: flex;
+                                max-width: 800px; /* Optional: Set a maximum width for the container */
+                                margin: 0 auto; /* Optional: Center the container */
+                            }
+                            .left-column, .right-column {
+                                width: 50%; /* Each column takes 50% of the container width */
+                                box-sizing: border-box; /* Include padding and border in the total width */
+                                padding: 15px; /* Add padding as needed */
+                                text-align: justify;
+                                text-justify: inter-word;
+                            }
+                        </style>
+                        <!-- <tr>
+                            <td style="padding: 15px; width: 20px;">
+                                <![CDATA[<img  src="/agi_report/static/src/img/logo-agi-01.png" width="80px" height="auto"/>]]>
+                            </td>
+                        </tr> -->
+                        <br/>
+                        <br/>
+                        <br/>
+                        <br/>
+                        <br/>
+                        <div class="page">
+                            <div class="oe_structure"/>
+                            <table style="width:100%;">
+                                <br />
+                                <div class="container" style="width:100%;border-top : 1px solid black;">
+                                    <div class="left-column">
+                                        <strong>
+                                            <h5 t-field="doc.company_id.name"></h5>
+                                        </strong>
+                                        <br />
+                                        <span t-field="doc.company_id.street"/>
+                                        , &#160;
+                                        <span t-field="doc.company_id.city"/>
+                                        <br />
+                                        <span t-field="doc.company_id.state_id"/>
+                                        , &#160;
+                                        <span t-field="doc.company_id.country_id"/>
+                                        <br />
+                                        <span t-field="doc.company_id.phone"/>
+                                        <br />
+                                        <span style="border-bottom: 1px solid black; display:inline-block;">No. NPWP &#160; : &#160; <span t-field="doc.company_id.vat"/>
+                                        </span>
+                                    </div>
+                                    <div class="right-column">
+                                        <strong>
+                                            <i>
+                                                <h5>Customer:</h5>
+                                            </i>
+                                        </strong>
+                                        <br />
+                                        <span t-field="doc.partner_id.name"></span>
+                                        <br />
+                                        <span t-field="doc.partner_id.street"/>
+                                        , &#160;
+                                        <span t-field="doc.partner_id.city"/>
+                                        , &#160;
+                                        <span t-field="doc.partner_id.state_id"/>
+                                        , &#160;
+                                        <span t-field="doc.partner_id.country_id"/>
+                                        <br />
+                                        <b>
+                                            <span>Bpk/Ibu</span>&#160;<span t-field="doc.partner_id.x_contact_person"/>
+                                        </b>
+                                        <br />
+                                        <span t-field="doc.partner_id.mobile"/>
+                                        <br />
+                                    </div>
+                                </div>
+                                <br />
+                                <tr style="padding: 20px;">
+                                    <td class="td1" style="width:24%;">
+                                        <h5>
+                                            <b>INVOICE</b>
+                                        </h5>
+                                        <h4>
+                                            <span>INV/<span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y')"/>/<t t-esc="doc.name"/></span>
+                                        </h4>
+                                    </td>
+                                </tr>
+                            </table>
+                            <t t-set="lines_to_report" t-value="doc._get_order_lines_to_report()"/>
+                            <t t-set="display_discount" t-value="any(l.discount for l in lines_to_report)"/>
+                            <table class="table table-sm o_main_table table-borderless mt-4">
+                                <!-- In case we want to repeat the header, remove "display: table-row-group" -->
+                                <thead style="display: table-row-group;border-bottom : 1px solid black;">
+                                    <tr style="">
+                                        <th name="th_description" class="text-start">Description</th>
+                                        <th name="th_quantity" class="text-end">Quantity</th>
+                                        <th name="th_priceunit" class="text-end">Unit Price</th>
+                                        <th name="th_discount" t-if="display_discount" class="text-end">
+                                            <span>Disc.%</span>
+                                        </th>
+                                        <th name="th_taxes" class="text-end">Taxes</th>
+                                        <th name="th_subtotal" class="text-end">
+                                            <span groups="account.group_show_line_subtotals_tax_excluded">Amount</span>
+                                            <span groups="account.group_show_line_subtotals_tax_included">Total Price</span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="sale_tbody">
+                                    <t t-set="current_subtotal" t-value="0"/>
+                                    <t t-foreach="lines_to_report" t-as="line">
+                                        <t t-set="current_subtotal" t-value="current_subtotal + line.price_subtotal" groups="account.group_show_line_subtotals_tax_excluded"/>
+                                        <t t-set="current_subtotal" t-value="current_subtotal + line.price_total" groups="account.group_show_line_subtotals_tax_included"/>
+                                        <tr t-att-class="'bg-200 fw-bold o_line_section' if line.display_type == 'line_section' else 'fst-italic o_line_note' if line.display_type == 'line_note' else ''">
+                                            <t t-if="not line.display_type">
+                                                <td name="td_name">
+                                                    <span t-field="line.name" style="text-align: justify;"/>
+                                                </td>
+                                                <td name="td_quantity" class="text-end">
+                                                    <span t-field="line.product_uom_qty"/>
+                                                    <span t-field="line.product_uom"/>
+                                                </td>
+                                                <td name="td_priceunit" class="text-end">
+                                                    <span t-field="line.price_unit"/>
+                                                </td>
+                                                <td t-if="display_discount" class="text-end">
+                                                    <span t-field="line.discount"/>
+                                                </td>
+                                                <td name="td_taxes" class="text-end">
+                                                    <span t-out="', '.join(map(lambda x: (x.description or x.name), line.tax_id))"/>
+                                                </td>
+                                                <td t-if="not line.is_downpayment" name="td_subtotal" class="text-end o_price_total">
+                                                    <span t-field="line.price_subtotal" groups="account.group_show_line_subtotals_tax_excluded"/>
+                                                    <span t-field="line.price_total" groups="account.group_show_line_subtotals_tax_included"/>
+                                                </td>
+                                            </t>
+                                            <t t-elif="line.display_type == 'line_section'">
+                                                <td name="td_section_line" colspan="99">
+                                                    <span t-field="line.name"/>
+                                                </td>
+                                                <t t-set="current_section" t-value="line"/>
+                                                <t t-set="current_subtotal" t-value="0"/>
+                                            </t>
+                                            <t t-elif="line.display_type == 'line_note'">
+                                                <td name="td_note_line" colspan="99">
+                                                    <span t-field="line.name"/>
+                                                </td>
+                                            </t>
+                                        </tr>
+
+                                        <t t-if="current_section and (line_last or doc.order_line[line_index+1].display_type == 'line_section') and not line.is_downpayment">
+                                            <tr class="is-subtotal text-end">
+                                                <td name="td_section_subtotal" colspan="99">
+                                                    <strong class="mr16">Subtotal</strong>
+                                                    <span t-out="current_subtotal" t-options='{"widget": "monetary", "display_currency": doc.pricelist_id.currency_id}' />
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                </tbody>
+                            </table>
+                            <div class="clearfix" name="so_total_summary">
+                                <div id="total" class="row" name="total">
+                                    <div t-attf-class="#{'col-6' if report_type != 'html' else 'col-sm-7 col-md-6'} ms-auto">
+                                        <table class="table table-sm table-borderless">
+                                            <!-- Tax totals -->
+                                            <t t-set="tax_totals" t-value="doc.tax_totals"/>
+                                            <t t-call="account.document_tax_totals"/>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <p t-field="doc.note" name="order_note"/>
+                                <p t-if="not is_html_empty(doc.payment_term_id.note)">
+                                    <span t-field="doc.payment_term_id.note"/>
+                                </p>
+                                <p t-if="doc.fiscal_position_id and not is_html_empty(doc.fiscal_position_id.sudo().note)" id="fiscal_position_remark">
+                                    <strong>Fiscal Position Remark:</strong>
+                                    <span t-field="doc.fiscal_position_id.sudo().note"/>
+                                </p>
+                            </div>
+
+                            <div style="float:right;width:40%;text-align:center">
+                                <div style="padding-left:30px;">
+                                    <div>Karanganyar,
+                                        <!-- <span t-field="doc.tanggal_print"
+                                                t-field-options='{"format": "dd/MM/yyyy"}'/> -->
+                                                <span t-esc="doc.tanggal_print and doc.tanggal_print.strftime('%d %B %Y') or ''"/>
+                                        <br />
+                                        <!-- <span t-field="doc.month_order" widget="date" options='{"format": "MMMM"}'/>
+                                        <span t-field="doc.current_year" widget="date" options='{"format": "Y"}'/> -->
+                                    </div>
+                                    
+                                    <div>PT. Aston Graphindo Indonesia</div>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <div>
+                                        <p><span t-field="doc.who_sign" /></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

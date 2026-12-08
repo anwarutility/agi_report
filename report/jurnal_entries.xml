@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="daily_journal_paper" model="report.paperformat">
+        <field name="name">Daily Journal Paper (210x150)</field>
+        <field name="default" eval="False" />
+        <field name="format">custom</field>
+        <field name="page_width">210</field> <!-- Width in millimeters -->
+        <field name="page_height">150</field> <!-- Height in millimeters -->
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">4</field>
+        <field name="margin_bottom">4</field>
+        <field name="margin_left">4</field>
+        <field name="margin_right">4</field>
+        <field name="header_line" eval="False" />
+        <field name="header_spacing">4</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="jurnal_harian_report_temp" model="ir.actions.report">
+        <field name="name">AGI - Jurnal Harian Report</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">agi_report.jurnal_harian_report_template</field>
+        <field name="report_file">agi_report.jurnal_harian_report_template</field>
+        <field name="print_report_name">'Jurnal Harian - %s ' % object.name </field>
+        <field name="binding_model_id" ref="account.model_account_move" />
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="agi_report.daily_journal_paper"></field>
+    </record>
+
+    <![CDATA[
+    <template id="jurnal_harian_report_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="am">
+                <t t-call="web.external_layout">
+                    <link
+                        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+                        rel="stylesheet" />
+                    <link rel="stylesheet" href="/agi_report/static/src/css/jurnal.css" />
+                    <body>
+                        <table width="100%"
+                            style="border: 0; border-collapse: collapse; margin-bottom: 10px;">
+                            <tr style="border: none;">
+                                <td style="width: 20%; vertical-align: middle;">
+                                    <img src="/agi_report/static/src/img/logo-agi-01.png"
+                                        style="max-width: 100px;height:auto" />
+                                </td>
+                                <td
+                                    style="text-align: center; vertical-align: middle; height: 100px;">
+                                    <h1 style="margin: 0; font-size: 24px; color: #000">FORM JURNAL
+                                        UMUM</h1>
+                                </td>
+                                <td style="width: 30%; text-align: left; vertical-align: middle;">
+                                    <p style="margin: 0;">No. Dokumen: <strong>JU_<t t-esc="am.name" /></strong></p>
+                                    <p style="margin: 0;">Tanggal: <t
+                                            t-esc="am.date.strftime('%d %B %Y')" /></p>
+                                    <p style="margin: 0;">Revisi: <strong>0</strong></p>
+                                </td>
+                            </tr>
+                        </table>
+                        <table width="100%"
+                            style="margin-bottom: 10px; border: 0; border-collapse: collapse;">
+                            <tr
+                                style="vertical-align: middle; display: flex; justify-content: center; align-items: center;">
+                                <td style="padding: 5px; text-align: center; flex: 1;">
+                                    <strong>Nomor:</strong>
+                                    <t t-esc="am.name" />
+                                </td>
+                                <td style="padding: 5px; text-align: center; flex: 1;">
+                                    <strong>Tanggal Cetak:</strong>
+                                    <t t-set="today" t-value="datetime.datetime.today()" />
+                                    <t t-esc="today.strftime('%d %B %Y')" />
+                                </td>
+                            </tr>
+                            <tr
+                                style="vertical-align: middle; display: flex; justify-content: center; align-items: center;">
+                                <td style="padding: 5px; text-align: center; flex: 1;">
+                                    <strong>Jurnal:</strong>
+                                    <t t-esc="am.journal_id.name" />
+                                </td>
+                                <td style="padding: 5px; text-align: center; flex: 1;">
+                                    <strong>Keterangan:</strong>
+                                    <t t-esc="am.ref" />
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table style="width:100%; margin: auto; border: 1px; margin-bottom: 20px;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 30%; border: 1px solid #000; padding: 5px;">
+                                        Account</th>
+                                    <th style="width: 15%; border: 1px solid #000; padding: 5px;">
+                                        Partner</th>
+                                    <th style="width: 25%; border: 1px solid #000; padding: 5px;">
+                                        Label</th>
+                                    <th
+                                        style="width: 15%; border: 1px solid #000; padding: 5px; text-align: right;">
+                                        Debit</th>
+                                    <th
+                                        style="width: 15%; border: 1px solid #000; padding: 5px; text-align: right;">
+                                        Credit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Set total_debit dan total_credit -->
+                                <t t-set="total_debit" t-value="0" />
+                                <t t-set="total_credit" t-value="0" />
+
+                                <t t-foreach="am.line_ids" t-as="line">
+                                    <t t-set="total_debit" t-value="total_debit + line.debit" />
+                                    <t t-set="total_credit" t-value="total_credit + line.credit" />
+
+                                    <tr>
+                                        <td style="border: 1px solid #000; padding: 5px;">
+                                            <t
+                                                t-esc="line.account_id.code + ' - ' + line.account_id.name" />
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 5px;">
+                                            <t t-esc="line.partner_id.name or ''" />
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 5px;">
+                                            <t t-esc="line.name" />
+                                        </td>
+                                        <td
+                                            style="border: 1px solid #000; padding: 5px; text-align: right;">
+                                            <t
+                                                t-esc="line.debit" />
+                                        </td>
+                                        <td
+                                            style="border: 1px solid #000; padding: 5px; text-align: right;">
+                                            <t
+                                                t-esc="line.credit" />
+                                        </td>
+                                    </tr>
+                                </t>
+
+                                <!-- Baris Total -->
+                                <tr>
+                                    <td colspan="3"
+                                        style="border: 1px solid #000; padding: 5px; text-align: right; font-weight: bold;">
+                                        Total
+                                    </td>
+                                    <td
+                                        style="border: 1px solid #000; padding: 5px; text-align: right; font-weight: bold;">
+                                        <t
+                                            t-esc="line.currency_id.symbol + ' ' + str('%.2f' % total_debit)" />
+                                    </td>
+                                    <td
+                                        style="border: 1px solid #000; padding: 5px; text-align: right; font-weight: bold;">
+                                        <t
+                                            t-esc="line.currency_id.symbol + ' ' + str('%.2f' % total_credit)" />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table width="100%" style="border: 1px;">
+                            <tr>
+                                <td style="text-align: center;">Created By<br /><br /><br /><br />
+                                    <t
+                                        t-esc="user.name" /></td>
+                                <td style="text-align: center;">Validated By<br /><br /><br /><br />
+                                    __________</td>
+                                <td style="text-align: center;">Posted By<br /><br /><br /><br />
+                                    __________</td>
+                            </tr>
+                        </table>
+                    </body>
+                </t>
+            </t>
+        </t>
+    </template>
+    ]]>
+
+    <template id="jurnal_harian_report_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <style>
+                        @import
+                        url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;display=swap');
+                        jurnal[size="Custom"] {
+                        background: white;
+                        width: 21cm;
+                        height: 15cm;
+                        display: block;
+                        margin: 0 auto;
+                        margin-bottom: 0.5cm;
+                        }
+
+                        .kop-surat {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        font-family: 'EB Garamond', serif;
+                        border-bottom: 1px solid #000;
+                        padding-bottom: 10px;
+                        margin-bottom: 20px;
+                        }
+
+                        .info-jurnal {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        font-family: 'EB Garamond', serif;
+                        font-size: 16px;
+                        }
+
+                        .left, .center, .right {
+                        padding: 0 10px;
+                        }
+
+                        .left {
+                        flex: 1; /* Akan membagi space secara merata */
+                        text-align: left;
+                        }
+
+                        .left img {
+                        max-width: 40%;
+                        height: auto;
+                        }
+
+                        .center {
+                        flex: 2; /* Lebih lebar sedikit untuk judul */
+                        font-weight: bold;
+                        font-size: 24px;
+                        }
+
+                        .right {
+                        flex: 1;
+                        text-align: left;
+                        font-size: 16px;
+                        }
+
+                        .left-column, .right-column {
+                        width: 50%;
+                        padding: 15px;
+                        text-align: justify;
+                        text-justify: inter-word;
+                        }
+
+                        .tabel-jurnal {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-bottom: 20px;
+                        font-size: 16px;
+                        font-family: 'EB Garamond', serif;
+                        }
+
+                        .tabel-jurnal th, .tabel-jurnal td {
+                        border: 1px solid #232A44;
+                        padding: 10px;
+                        text-align: left;
+                        }
+
+                        .tabel-jurnal th {
+                        background-color: #000;
+                        color: white;
+                        font-weight: bold;
+                        }
+
+                        table {
+                        width: 100%;
+                        font-size: 16px;
+                        font-family: 'EB Garamond', serif;
+                        }
+
+                    </style>
+                    <div class="report_po">
+                        <body>
+                            <div class="kop-surat">
+                                <div class="left">
+                                    <img src="/agi_report/static/src/img/logo-agi-01.png"
+                                        alt="Logo PT" />
+                                </div>
+                                <div class="center">
+                                    <h4>
+                                        <strong>FORM JURNAL UMUM</strong>
+                                    </h4>
+                                </div>
+                                <div class="right">
+                                    <p> No. Dokumen: <br />
+                                    <strong>
+                                            JU_<t t-esc="doc.name" />
+                                        </strong> <br />
+                                        Tanggal: <t t-esc="doc.date.strftime('%d %B %Y')" /> <br />
+                                        Revisi: - </p>
+                                </div>
+                            </div>
+                            <div class="info-jurnal">
+                                <div class="left-column">
+                                    <p>
+                                        <strong>Nomor: </strong>
+                                        <t t-esc="doc.name" />
+                                        <br />
+                                        <strong>Jurnal:</strong>
+                                        <t t-esc="doc.journal_id.name" />
+                                    </p>
+                                </div>
+                                <div class="right-column">
+                                    <p>
+                                        <strong>Tanggal Cetak: </strong>
+                                        <t t-set="today" t-value="datetime.datetime.today()" />
+                                        <t t-esc="today.strftime('%d %B %Y')" />
+                                        <br />
+                                        <strong>Keterangan: </strong>
+                                        <t t-esc="doc.ref" />
+                                    </p>
+                                </div>
+                            </div>
+
+                            <table class="tabel-jurnal">
+                                <thead>
+                                    <tr>
+                                        <th
+                                            style="width: 30%; border: 1px solid #000; padding: 5px;">
+                                            Account</th>
+                                        <th
+                                            style="width: 15%; border: 1px solid #000; padding: 5px;">
+                                            Partner</th>
+                                        <th
+                                            style="width: 25%; border: 1px solid #000; padding: 5px;">
+                                            Label</th>
+                                        <th
+                                            style="width: 15%; border: 1px solid #000; padding: 5px; text-align: right;">
+                                            Debit</th>
+                                        <th
+                                            style="width: 15%; border: 1px solid #000; padding: 5px; text-align: right;">
+                                            Credit</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                    <t t-set="total_debit" t-value="0" />
+                                    <t t-set="total_credit" t-value="0" />
+
+                                    <t t-foreach="doc.line_ids" t-as="line">
+                                        <t t-set="total_debit" t-value="total_debit + line.debit" />
+                                        <t t-set="total_credit" t-value="total_credit + line.credit" />
+
+                                        <tr>
+                                            <td style="border: 1px solid #000; padding: 5px;">
+                                                <t
+                                                    t-esc="line.account_id.code + ' - ' + line.account_id.name" />
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px;">
+                                                <t t-esc="line.partner_id.name or ''" />
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px;">
+                                                <t t-esc="line.name" />
+                                            </td>
+                                            <td
+                                                style="border: 1px solid #000; padding: 5px; text-align: right;">
+                                                <t
+                                                    t-esc="'Rp ' + '{:,.2f}'.format(line.debit).replace(',', 'X').replace('.', ',').replace('X', '.')" />
+                                            </td>
+                                            <td
+                                                style="border: 1px solid #000; padding: 5px; text-align: right;">
+                                                <t
+                                                    t-esc="'Rp ' + '{:,.2f}'.format(line.credit).replace(',', 'X').replace('.', ',').replace('X', '.')" />
+                                            </td>
+                                        </tr>
+                                    </t>
+
+                                    <tr>
+                                        <td colspan="3"
+                                            style="border: 1px solid #000; padding: 5px; text-align: right; font-weight: bold;">
+                                            Total
+                                        </td>
+                                        <td
+                                            style="border: 1px solid #000; padding: 5px; text-align: right; font-weight: bold;">
+                                            <t
+                                                t-esc="'Rp ' + '{:,.2f}'.format(total_debit).replace(',', 'X').replace('.', ',').replace('X', '.')" />
+                                        </td>
+                                        <td
+                                            style="border: 1px solid #000; padding: 5px; text-align: right; font-weight: bold;">
+                                            <t
+                                                t-esc="'Rp ' + '{:,.2f}'.format(total_credit).replace(',', 'X').replace('.', ',').replace('X', '.')" />
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <table>
+                                <tr>
+                                    <td style="text-align: center;">Created By<br /><br /><br /><br />
+                                    <t
+                                            t-esc="user.name" /></td>
+                                    <td style="text-align: center;">Validated By<br /><br /><br /><br />
+                                        __________</td>
+                                    <td style="text-align: center;">Posted By<br /><br /><br /><br />
+                                        __________</td>
+                                </tr>
+                            </table>
+
+                        </body>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="paperformat_a4_kwitansi" model="report.paperformat">
+            <field name="name">A4 Kwitansi</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">10</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">10</field>
+            <field name="dpi">96</field>
+        </record>
+
+        <record id="action_print_kwitansi" model="ir.actions.report">
+            <field name="name">Kwitansi</field>
+            <field name="model">sale.order</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">agi_report.report_kwitansi</field>
+            <field name="report_file">agi_report.report_kwitansi</field>
+            <field name="print_report_name">(object.state in ('draft', 'sent') and 'Kwitansi - %s' % (object.partner_id.name + ' - ' + object.name)) or ('Kwitansi - %s' % (object.partner_id.name + ' - ' + object.name))</field>
+            <field name="binding_model_id" ref="sale.model_sale_order"/>
+            <field name="paperformat_id" ref="agi_report.paperformat_a4_kwitansi"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <template id="report_kwitansi">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="web.basic_layout">
+                        <style>
+                            td {
+                            border-style : hidden;
+                            }
+                            .td1{
+                            padding : 10px;
+                            }
+                        </style>
+
+                        <!-- <tr>
+                            <td style="padding: 15px; width: 20px;">
+                                <![CDATA[<img  src="/agi_report/static/src/img/logo-agi-01.png" width="80px" height="auto"/>]]>
+                            </td>
+                        </tr> -->
+                        <br/>
+                        <br/>
+                        <br/>
+                        <br/>
+                        <br/>
+                        <div class="page">
+                            <center>
+                                <h2 style="color:black;">KWITANSI</h2>
+                                <span>
+                                    KW/<span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y')"/>/<span t-field="doc.name"></span>
+                                </span>
+                            </center>
+
+                            <table style="width:100%;">
+                                <tr>
+                                    <td class="td1" style="width:24%;border-top : 1px solid black;">
+                                        Sudah Terima Dari
+                                    </td>
+                                    <td class="td1" style="width:1%;border-top : 1px solid black;">:</td>
+                                    <td class="td1" style="width:75%;border-top : 1px solid black;">
+                                        <span t-field="doc.opsi_penerima"/>
+                                        <span t-field="doc.partner_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="td1" style="width:24%">Terbilang</td>
+                                    <td class="td1" style="width:1%">:</td>
+                                    <td class="td1" style="width:75%">
+                                        <i>
+                                            <span t-field="doc.amount_to_text"/>
+                                        </i>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="td1" style="width:24%;border-bottom : 1px solid black;">Untuk
+                                        Pembayaran
+                                    </td>
+                                    <td class="td1" style="width:1%;border-bottom : 1px solid black;">:</td>
+                                    <td class="td1" style="width:75%;border-bottom : 1px solid black;">
+                                        <div>
+                                            <table style="width:100%">
+                                                <t t-foreach="doc.order_line" t-as="line">
+                                                    <tr>
+                                                        <td style="width:10%;text-align:right;padding:5px;">
+                                                            <span t-field="line.product_uom_qty"/>
+                                                        </td>
+                                                        <td style="width:5%;padding:5px;">
+                                                            buah
+                                                        </td>
+                                                        <td style="width:25%;padding:5px;">
+                                                            <span t-field="line.product_id.default_code"/>
+                                                        </td>
+                                                        <td style="width:20%;text-align:right;padding:5px;">
+                                                            <span t-field="line.price_unit"
+                                                                  t-options='{"widget": "monetary", "display_currency": doc.pricelist_id.currency_id}'/>
+                                                            <t t-set="qty" t-value="line.product_uom_qty"/>
+                                                            <t t-set="uprice" t-value="line.price_unit"/>
+                                                            <t t-set="jumlah" t-value="qty*uprice"/>
+                                                        </td>
+                                                        <td style="width:10%;padding:5px;">
+                                                            Total :
+                                                        </td>
+                                                        <td style="width:30%;text-align:right;padding:5px;">
+                                                            <span t-esc="jumlah"
+                                                                  t-options="{'widget': 'monetary', 'display_currency': doc.pricelist_id.currency_id}"/>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                            <div>
+                                <div style="padding-left:50px;">
+                                    <h4>
+                                        <span t-field="doc.amount_total"
+                                              t-options='{"widget": "monetary", "display_currency": doc.pricelist_id.currency_id}'/>
+                                    </h4>
+                                </div>
+                                <br/>
+                                <div style="padding-left:20px;float:left;width:60%">
+                                    <br/>
+                                    <div>
+                                        Catatan :
+                                    </div>
+                                    <br/>
+                                    <div style="font-weight:bold">
+                                        Mohon pembayaran ditransfer ke rekening berikut ini :
+                                    </div>
+                                    <table style="width:100%">
+                                        <tr>
+                                            <td>1.</td>
+                                            <td>BCA KCP Palur No Rek. 327-041-4400 a.n PT Aston Graphindo Indonesia</td>
+                                        </tr>
+                                        <tr>
+                                            <td>2.</td>
+                                            <td>Bank Mandiri KCP Solo Pasar Legi No Rek. 138-00-0790783-0 a.n PT Aston
+                                                Graphindo Indonesia
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>3.</td>
+                                            <td>BRI KCP Palur No Rek. 0512-01-0003553-05 a.n PT
+                                                Aston
+                                                Graphindo Indonesia
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>4.</td>
+                                            <td>BNI Cabang Surakarta No Rek. 985418959 a.n PT Aston Graphindo
+                                                Indonesia
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+
+                                <div style="float:right;width:40%;text-align:center">
+                                    <div style="padding-left:30px;">
+                                        <div>Karanganyar,
+                                            <!-- <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %B %Y')"/> -->
+                                            <span t-esc="doc.tanggal_print and doc.tanggal_print.strftime('%d %B %Y') or ''"/>
+                                        </div>
+                                        <div>PT. Aston Graphindo Indonesia</div>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <br/>
+                                        <div>
+                                            <p><span t-field="doc.who_sign" /></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

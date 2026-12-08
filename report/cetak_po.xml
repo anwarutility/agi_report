@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="paperformat_a4_cetak_po" model="report.paperformat">
+            <field name="name">A4 Cetak PO</field>
+            <field name="default" eval="True" />
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">10</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_line" eval="False" />
+            <field name="header_spacing">10</field>
+            <field name="dpi">96</field>
+        </record>
+
+        <record id="action_print_cetak_po" model="ir.actions.report">
+            <field name="name">AGI - Purchase Order</field>
+            <field name="model">purchase.order</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">agi_report.report_cetak_po</field>
+            <field name="report_file">agi_report.report_cetak_po</field>
+            <field name="print_report_name">
+                (object.state in ('draft', 'sent') and 'Request for Quotation - %s' % (object.name)
+                or
+                'Purchase Order - %s' % (object.name))</field>
+            <field name="binding_model_id" ref="purchase.model_purchase_order" />
+            <field name="paperformat_id" ref="agi_report.paperformat_a4_cetak_po" />
+            <field name="binding_type">report</field>
+        </record>
+
+        <template id="report_cetak_po">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="web.basic_layout">
+                        <style>
+                            report_po[size="A4"] {
+                            background: white;
+                            width: 21cm;
+                            height: 29.7cm;
+                            display: block;
+                            margin: 0 auto;
+                            margin-bottom: 0.5cm;
+                            font-family: Arial, sans-serif;
+                            }
+
+                            span, p {
+                            font-size: 16px;
+                            }
+
+                            .kop-surat, .alamat-tujuan {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            padding: 10px 20px;
+                            }
+
+                            .left {
+                            width: 60%;
+                            line-height: 1.5;
+                            font-size: 14px;
+                            }
+
+                            .right {
+                            width: 40%;
+                            text-align: right;
+                            }
+
+                            .right img {
+                            max-width: 50%;
+                            height: auto;
+                            }
+
+                            .bottom-bar {
+                            background-color: #232A44;
+                            color: white;
+                            padding: 10px 20px;
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            }
+
+                            .bottom-bar i {
+                            margin-right: 10px;
+                            }
+
+                            .left-column, .right-column {
+                            width: 50%; /* Each column takes 50% of the container width */
+                            box-sizing: border-box; /* Include padding and border in the total width
+                            */
+                            padding: 15px; /* Add padding as needed */
+                            text-align: justify;
+                            text-justify: inter-word;
+                            }
+
+                        </style>
+                        <div class="report_po">
+                            <body>
+                                <div>
+                                    <div class="kop-surat">
+                                        <div class="left">
+                                            <h4>
+                                                <strong>PT. Aston Graphindo Indonesia</strong>
+                                            </h4>
+                                            <p>Jl. Songgorunggi RT 002/RW 006, Ds. Dagen, Kec. Jaten<br />
+                                                Kab. Karanganyar, Prov. Jawa Tengah 57731</p>
+                                            <p>+62 821 3393 0502</p>
+                                            <p>(0271) 2025500</p>
+                                        </div>
+                                        <div class="right">
+                                            <img src="/agi_report/static/src/img/logo-agi-01.png"
+                                                alt="Logo PT" />
+                                        </div>
+                                    </div>
+                                    <div class="bottom-bar">
+                                        <div>
+                                            <i class="fas fa-envelope">
+                                            </i>
+                                            purchasing@orimax.co.id</div>
+                                    </div>
+                                </div>
+                                <div class="alamat-tujuan">
+                                    <div class="left-column">
+                                        <h5>
+                                            Shipping Address:
+                                        </h5>
+                                        <strong>
+                                            <span t-field="doc.company_id.name" />
+                                            <br />
+                                        </strong>
+                                        <span
+                                            t-field="doc.company_id.street" /> <br />
+                                        <span
+                                            t-field="doc.company_id.city" />, <span
+                                            t-field="doc.company_id.state_id" /> <span
+                                            t-field="doc.company_id.zip" /> <br />
+                                        <span
+                                            t-field="doc.company_id.phone" /> <br />
+                                        <strong>Purchase
+                                        Representative:</strong>
+                                        <p t-field="doc.user_id" class="m-0" />
+                                    </div>
+                                    <div class="right-column">
+                                        <h4 t-if="doc.state in ['draft', 'sent', 'to approve']">
+                                            Request for Quotation # <h4 t-field="doc.name" />
+                                        </h4>
+                                        <h4 t-if="doc.state in ['purchase', 'done']"> Purchase Order
+                                            #<h4 t-field="doc.name" />
+                                        </h4>
+                                        <h4 t-if="doc.state == 'cancel'"> Cancelled Purchase Order #<h4
+                                                t-field="doc.name" />
+                                        </h4>
+                                        <div
+                                            t-if="doc.state in ['purchase','done'] and doc.date_approve">
+                                            <strong>Order Date:</strong>
+                                            <p t-field="doc.date_approve" class="m-0" />
+                                        </div>
+                                        <strong>Vendor:</strong>
+                                        <p t-field="doc.partner_id.name" class="m-0" />
+                                    </div>
+                                </div>
+
+                                <table class="table table-sm o_main_table table-borderless mt-4">
+                                    <thead
+                                        style="display: table-row-group;border-bottom : 1px solid black;">
+                                        <tr>
+                                            <th name="th_description" style="width: 60%;">
+                                                <strong>Description</strong>
+                                            </th>
+                                            <th name="th_price_unit" class="text-end">
+                                                <strong>Unit Price</strong>
+                                            </th>
+                                            <th name="th_quantity" class="text-end">
+                                                <strong>Qty</strong>
+                                            </th>
+                                            <th name="th_taxes">
+                                                <strong>Taxes</strong>
+                                            </th>
+                                            <!-- <th name="th_date_req" class="text-center">
+                                                <strong>Date Req.</strong>
+                                            </th> -->
+                                            <th name="th_amount" class="text-end">
+                                                <strong>Amount</strong>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-set="current_subtotal" t-value="0" />
+                                        <t t-foreach="doc.order_line" t-as="line">
+                                            <t t-set="current_subtotal"
+                                                t-value="current_subtotal + line.price_subtotal"
+                                                groups="account.group_show_line_subtotals_tax_excluded" />
+                                            <t t-set="current_subtotal"
+                                                t-value="current_subtotal + line.price_total"
+                                                groups="account.group_show_line_subtotals_tax_included" />
+                                            <tr
+                                                t-att-class="'bg-200 fw-bold o_line_section' if line.display_type == 'line_section' else 'fst-italic o_line_note' if line.display_type == 'line_note' else ''">
+                                                <t t-if="not line.display_type">
+                                                    <td id="product">
+                                                        <span t-field="line.name" />
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <span t-field="line.price_unit" />
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <span t-field="line.product_qty" />
+                                                        <span t-field="line.product_uom.name"
+                                                            groups="uom.group_uom" />
+                                                    </td>
+                                                    <t t-set="taxes"
+                                                        t-value="', '.join([(tax.name) for tax in line.taxes_id])" />
+                                                    <td name="td_taxes"
+                                                        t-attf-class="text-end {{ 'text-nowrap' if len(taxes) &lt; 10 else '' }}">
+                                                        <span t-out="taxes">Tax 15%</span>
+                                                    </td>
+                                                    <!-- <td class="text-center">
+                                                        <span t-field="line.date_planned" />
+                                                    </td> -->
+                                                    <td class="text-end">
+                                                        <span t-field="line.price_subtotal"
+                                                            t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: doc.currency_id}" />
+                                                    </td>
+                                                </t>
+                                                <t t-if="line.display_type == 'line_section'">
+                                                    <td colspan="99" id="section">
+                                                        <span t-field="line.name" />
+                                                    </td>
+                                                    <t t-set="current_section" t-value="line" />
+                                                    <t t-set="current_subtotal" t-value="0" />
+                                                </t>
+                                                <t t-if="line.display_type == 'line_note'">
+                                                    <td colspan="99" id="note">
+                                                        <span t-field="line.name" />
+                                                    </td>
+                                                </t>
+                                            </tr>
+                                            <t
+                                                t-if="current_section and (line_last or doc.order_line[line_index+1].display_type == 'line_section')">
+                                                <tr class="is-subtotal text-end">
+                                                    <td colspan="99" id="subtotal">
+                                                        <strong class="mr16">Subtotal</strong>
+                                                        <span t-esc="current_subtotal"
+                                                            t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: doc.currency_id}" />
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </t>
+                                    </tbody>
+                                </table>
+                                <div id="total" class="row justify-content-end">
+                                    <div class="col-4">
+                                        <table class="table table-sm table-borderless">
+                                            <t t-set="tax_totals" t-value="doc.tax_totals" />
+                                            <t t-call="account.document_tax_totals" />
+                                        </table>
+                                    </div>
+                                </div>
+                                <table style="width: 100%; margin-top: 35px; border-collapse: collapse; page-break-inside: avoid;">
+                                    <tr>
+                                        <!-- Created By: Purchasing (Hary Purwoko) -->
+                                        <td style="width: 50%; text-align: center; vertical-align: top; padding: 10px;">
+                                            <div style="font-size: 13px; font-weight: bold; color: #232A44; margin-bottom: 2px;">Created By,</div>
+                                            <div style="font-size: 12px; color: #555; margin-bottom: 6px;">Purchasing</div>
+                                            <t t-set="qr_val_created" t-value="'DITANDATANGANI SECARA DIGITAL' + chr(10) + 'Dokumen: Purchase Order' + chr(10) + 'No. PO: ' + (doc.name or '-') + chr(10) + 'Tanggal: ' + (doc.date_order and doc.date_order.strftime('%d/%m/%Y') or '-') + chr(10) + 'Oleh: Hary Purwoko' + chr(10) + 'Jabatan: Purchasing' + chr(10) + 'PT Aston Graphindo Indonesia'"/>
+                                            <div style="margin: 0 auto; width: 85px; height: 85px;">
+                                                <img t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s' % ('QR', quote_plus(qr_val_created), 120, 120)" 
+                                                     style="width: 85px; height: 85px; display: block; margin: 0 auto;" 
+                                                     alt="QR Signature Purchasing"/>
+                                            </div>
+                                            <div style="font-size: 13px; font-weight: bold; margin-top: 6px; color: #111;">Hary Purwoko</div>
+                                            <div style="font-size: 10px; color: #1a56db; font-weight: 600; margin-top: 2px;">[ Digitally Signed ]</div>
+                                        </td>
+
+                                        <!-- Validated By: Manager SCM (Anwar Wijaya) with Stamp AGI -->
+                                        <td style="width: 50%; text-align: center; vertical-align: top; padding: 10px; position: relative;">
+                                            <div style="font-size: 13px; font-weight: bold; color: #232A44; margin-bottom: 2px;">Validated By,</div>
+                                            <div style="font-size: 12px; color: #555; margin-bottom: 6px;">Manager SCM</div>
+                                            <t t-set="qr_val_approved" t-value="'DISETUJUI (APPROVED) SECARA DIGITAL' + chr(10) + 'Dokumen: Purchase Order' + chr(10) + 'No. PO: ' + (doc.name or '-') + chr(10) + 'Tanggal: ' + ((doc.date_approve or doc.date_order) and (doc.date_approve or doc.date_order).strftime('%d/%m/%Y') or '-') + chr(10) + 'Oleh: Anwar Wijaya' + chr(10) + 'Jabatan: Manager SCM' + chr(10) + 'PT Aston Graphindo Indonesia' + chr(10) + 'Status: Approved'"/>
+                                            <div style="position: relative; width: 160px; height: 85px; margin: 0 auto;">
+                                                <img t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s' % ('QR', quote_plus(qr_val_approved), 120, 120)" 
+                                                     style="width: 85px; height: 85px; display: block; margin: 0 auto;" 
+                                                     alt="QR Signature Approval"/>
+                                                <img src="/agi_report/static/src/img/agi_stamp.png" 
+                                                     style="position: absolute; top: 18px; left: 45px; width: 125px; opacity: 0.82; -webkit-transform: rotate(-6deg); transform: rotate(-6deg);" 
+                                                     alt="Stamp AGI"/>
+                                            </div>
+                                            <div style="font-size: 13px; font-weight: bold; margin-top: 6px; color: #111;">Anwar Wijaya</div>
+                                            <div style="font-size: 10px; color: #1a56db; font-weight: 600; margin-top: 2px;">[ Digitally Approved ]</div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </body>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

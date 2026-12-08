@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_withcarrier_out_form" model="ir.ui.view">
+    <field name="name">delivery.stock.picking_withcarrier.form.view</field>
+    <field name="model">stock.picking</field>
+    <field name="inherit_id" ref="stock.view_picking_form"/>
+    <field name="arch" type="xml">
+        <data>
+            <xpath expr="//group[@name='other_infos']" position="before">
+                <group string="Shipping Safetiness">
+                    <field name="safetiness" widget="selection"/>
+                </group>
+            </xpath>
+        </data>
+    </field>
+</record>
+</odoo>
+    

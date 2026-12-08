@@ -1,0 +1,223 @@
+<odoo>
+    <data>
+        <record id="surat_jalan_do_paper" model="report.paperformat">
+            <field name="name">Kertas A4 Surat Jalan DO</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">10</field>
+            <field name="margin_left">4</field>
+            <field name="margin_right">4</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">20</field>
+            <field name="dpi">96</field>
+        </record>
+
+        <record id="report_surat_jalan_do" model="ir.actions.report">
+            <field name="name">Surat Jalan</field>
+            <field name="model">stock.picking</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">agi_report.print_surat_jalan_do_1</field>
+            <field name="report_file">agi_report.print_surat_jalan_do_1</field>
+            <field name="binding_model_id" ref="stock.model_stock_picking"/>
+            <field name="paperformat_id" ref="agi_report.surat_jalan_do_paper"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <template id="print_surat_jalan_do_1">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.basic_layout">
+                        <style>
+                            table { border-collapse:collapse }
+                            .td1{
+                            padding : 1px;
+                            border-style : hidden;
+                            }
+                            .td-do{
+                            border-style : hidden;
+                            border-top: 2px solid black!important;
+                            border-bottom: 2px solid black!important;
+                            }
+                            .td2{
+                            padding : 5px;
+                            border-style : hidden;
+                            border-top: 2px solid black!important;
+                            border-bottom: 2px solid black!important;
+                            }
+                            .td2-1{
+                            padding : 5px;
+                            border-style : hidden;
+                            border-bottom: 1px solid gray!important;
+                            }
+                        </style>
+                        <div class="page">
+                            <div class="col-xs-12 text-center">
+                                <h2>
+                                    <b>Surat Jalan</b>
+                                </h2>
+                            </div>
+                            <br/>
+
+                            <!-- Tabel untuk data header picking DO -->
+                            <table class="table" width="100%">
+                                <tr>
+                                    <td class="td-do">
+                                        <strong>|</strong>
+                                        No. DO &#160; &#160;
+                                        <span t-field="o.name"/>
+                                        <strong>|</strong>
+                                    </td>
+                                    <td class="td-do">
+                                        <strong>|</strong>
+                                        Tanggal &#160; &#160;
+                                        <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/>
+                                        <strong>|</strong>
+                                    </td>
+                                    <td class="td-do">
+                                        <!-- No. PO &#160; 0 -->
+                                        <strong>|</strong>
+                                        <span t-field="o.costumer_reference"/>
+                                        <strong>|</strong>
+                                        <!-- Tanggal &#160; &#160; &#160; <span t-field="o.min_date" /> -->
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Tabel Untuk Pengirim & Penerima -->
+                            <table style="width:100%">
+                                <tr>
+                                    <td class="td1" style="width:60%">
+                                        <strong>Kepada :</strong>
+                                    </td>
+                                    <td class="td1" style="width:40%">
+                                        Dari :
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="td1" style="width:60%">
+                                        <strong>
+                                            <span t-field="o.partner_id"/>
+                                        </strong>
+                                    </td>
+                                    <td class="td1" style="width:40%">
+                                        <span t-field="o.sales_person.company_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="td1" style="width:60%">
+                                        <span t-field="o.partner_id.street"/>
+                                    </td>
+                                    <td class="td1" style="width:40%">
+                                        PT. AGI, &#160;
+                                        <span t-field="o.sales_person.company_id.street"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="td1" style="width:60%">
+                                        <span t-field="o.partner_id.phone"/>
+                                    </td>
+                                    <td class="td1" style="width:40%">
+                                        <span t-field="o.sales_person.company_id.city"/>
+                                        &#160; &#160; &#160; &#160; &#160;
+                                        <span t-field="o.sales_person.company_id.state_id"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="td1" style="width:60%">
+                                    </td>
+                                    <td class="td1" style="width:40%">
+                                        <span t-field="o.sales_person.company_id.zip"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="td1" style="width:60%">
+                                    </td>
+                                    <td class="td1" style="width:40%">
+                                        <span t-field="o.sales_person.company_id.phone"/> &#160;
+                                    </td>
+                                </tr>
+                            </table>
+                            <br/>
+                            <p class="text-left">
+                                <i>Bersama ini kami kirimkan barang-barang sebagai berikut:</i>
+                            </p>
+
+                            <!-- Tabel untuk header detail dan detail produk -->
+                            <table class="table table-sm o_main_table table-borderless" width="100%">
+
+                                <tr>
+                                    <th class="td2" style="width: 25%;text-align:left">
+                                        Kode Produk
+                                    </th>
+                                    <th class="td2" style="width: 60%;text-align:left">
+                                        Nama Produk
+                                    </th>
+                                    <th class="td2" style="width: 15%;text-align:center">
+                                        Qty
+                                    </th>
+                                </tr>
+
+                                <tr t-foreach="o.move_ids_without_package" t-as="ml">
+                                    <td class="td2-1" style="width: 25%;text-align:left">
+                                        <span t-field="ml.product_id.default_code"/>
+                                    </td>
+                                    <td class="td2-1" style="width: 60%;text-align:left">
+                                        <span t-field="ml.product_id.name"/>
+                                    </td>
+                                    <td class="td2-1" style="width: 15%;text-align:right">
+                                        <span t-field="ml.product_uom_qty"/>
+                                    </td>
+                                </tr>
+                                <tr style="border-bottom: 2px solid black">
+                                    <td>
+                                        Total Barang Diterima
+                                    </td>
+                                    <td colspan="2" style="text-align:right">
+                                        <t t-set="totalqty"
+                                           t-value="sum(line.product_uom_qty for line in o.move_ids_without_package)"/>
+                                        <span t-esc="'{0:,}'.format(int(totalqty))"/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Untuk tanda tangan & footer -->
+                            <div style="width:100%">
+                                <div style="float:left;width:70%">
+                                    <div>Tanggal Diterima : __/__/_______</div>
+                                    <div style="padding-top:150px">
+                                        <b style="border: 2px">_____________________</b>
+                                    </div>
+                                    <div class="text-left">
+                                        <b>
+                                            <span t-field="o.partner_id"/>
+                                        </b>
+                                    </div>
+                                </div>
+                                <div style="float:right;width:30%">
+                                    <div>Admin Gudang</div>
+                                    <div style="padding-top:150px">
+                                        <b style="border: 2px">_____________________</b>
+                                    </div>
+                                    <div class="text-left">
+                                    <span t-esc="' '.join(user.name.split()[:1]) + ' ' + (''.join([part[0].upper() for part in user.name.split()[1:3]]) if len(user.name.split()) > 2 else ' '.join(user.name.split()[1:]))"/>
+                                    </div>
+                                    <div class="text-left">Warehouse Staff</div>
+                                </div>
+                            </div>
+                            <div style="padding-top:275px;">
+                                <i>
+                                    NOTE: Untuk Surat Jalan Lembar Kedua mohon ditandatangani dan segera dikirim balik
+                                    ke PT.Aston (Bisa difoto/fax)
+                                </i>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

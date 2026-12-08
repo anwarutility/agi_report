@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_print_do_form" model="ir.ui.view">
+            <field name="name">print.label.do.form</field>
+            <field name="model">print.label.do</field>
+            <field name="arch" type="xml">
+              <form>
+                <field name="picking_id" invisible  ="1"/>
+                <field name="product_moves" nolabel="1">
+                  <tree editable="top" create="0">
+                    <field name="product_id" readonly="1" force_save="1"/>
+                    <field name="quantity" readonly="0"/>
+                    <field name="to_print"/>
+                  </tree>
+                </field>
+                <label for="page_from" string="Page From"/>
+                <div>
+                   <field name="page_from" class="oe_inline"/>&#160;Of&#160;<field name="page_to" class="oe_inline"/>
+                </div>
+                <footer>
+                  <button name="print_report" string="Print" type="object" class="btn-primary"/>
+                  <button string="Cancel" class="btn-default" special="cancel" />
+                </footer>
+              </form>
+            </field>
+        </record>
+
+        <record id="action_view_input_product" model="ir.actions.act_window">
+            <field name="name">Cetak Label DO</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">print.label.do</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_print_do_form"/>
+            <field name="target">new</field>
+        </record>
+
+    </data>
+</odoo>
+

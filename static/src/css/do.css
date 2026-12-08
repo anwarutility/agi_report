@@ -1,0 +1,54 @@
+td {
+    border-style : hidden;
+}
+.tb1 td {
+     border-style : hidden;
+}
+
+body {
+    /* height: 210mm;
+    width: 148mm;
+    padding: 10px; */
+    font-family: sans-serif;
+}
+
+page_label[size="A4"] {
+    background: white;
+    width: 21cm;
+    height: 29.7cm;
+    display: block;
+    margin: 0 auto;
+    margin-bottom: 0.5cm;
+}
+@media print {
+    body, page[size="A4"] {
+        margin: 0;
+        box-shadow: 0;
+    }
+}
+
+.border {
+    border-collapse: collapse;
+    border: 2px solid #000;
+    border-radius: 5px;
+    border-style: hidden;
+    overflow: hidden;
+    /* hide standard table (collapsed) border */
+    box-shadow: 0 0 0 1.5px #000000;
+    /* this draws the table border  */
+}
+
+.no-trans {
+    padding: 20px 30px;
+    background-color: #000000;
+    color: #fff;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 18px;
+    text-align: center;
+}
+
+.labelku {
+    font-weight: bold;
+    font-size: 16px;
+}

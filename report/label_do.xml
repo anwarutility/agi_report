@@ -1,0 +1,336 @@
+<odoo>
+    <data>
+
+        <record id="label_do_paper" model="report.paperformat">
+            <field name="name">Kertas A4 Label DO</field>
+            <field name="default" eval="True" />
+            <field name="format">A5</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">4</field>
+            <field name="margin_bottom">4</field>
+            <field name="margin_left">4</field>
+            <field name="margin_right">4</field>
+            <field name="header_line" eval="False" />
+            <field name="header_spacing">0</field>
+            <field name="dpi">96</field>
+        </record>
+
+        <record id="report_label_do" model="ir.actions.report">
+            <field name="name">Cetak Label DO</field>
+            <field name="model">stock.picking</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">agi_report.print_label_do</field>
+            <field name="report_file">agi_report.print_label_do</field>
+            <field name="binding_model_id" ref="stock.model_stock_picking" />
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="agi_report.label_do_paper" />
+        </record>
+
+
+        <template id="print_label_do">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.basic_layout">
+                        <link rel="stylesheet" href="/agi_report/static/src/css/do.css" />
+                        <div class="page_label">
+                            <body>
+                                <table class="border"
+                                    style="padding-top: 5px; width: 100%; height: 100%">
+                                    <tr>
+                                        <td style="padding: 15px; width: 200px;">
+                                            <![CDATA[<img  src="/agi_report/static/src/img/logo-gs-05.png" width="180px" height="auto"/>]]>
+                                        </td>
+                                        <td style="padding: 20px; ">
+                                            <p class="no-trans">NO TRANS : <span t-field="o.name" />
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2"
+                                            style="padding-top: 0px; padding-right: 10px; padding-left: 10px;">
+                                            <table class="border" style="width: 100%;">
+                                                <tr>
+                                                    <td>
+                                                        <table style="width: 100%;" border="0">
+                                                            <tr>
+                                                                <td
+                                                                    style="padding: 10px 10px 0px 20px; width: 70px; vertical-align: top;">
+                                                                    <p class="labelku">Penerima</p>
+                                                                </td>
+                                                                <td
+                                                                    style="width: 10px; padding-top: 10px;vertical-align: top;">
+                                                                    <p class="labelku">:</p>
+                                                                </td>
+                                                                <td
+                                                                    style="padding: 10px 10px 0px 10px; height: 90px;vertical-align: top;">
+                                                                    <p>Kpd Ykh, <br />
+                                                                        <span
+                                                                            t-field="o.partner_id" />
+                                                                        <br />
+                                                                        <span
+                                                                            t-field="o.partner_id.street" />
+                                                                        <br />
+                                                                        <span
+                                                                            t-field="o.partner_id.phone" />
+                                                                        <br />
+                                                                        <!--                                                                        <span
+                                                                        t-field="o.partner_id.contact_person"/>-->
+                                                                        <span
+                                                                            t-field="o.partner_id.x_contact_person" />
+                                                                        / <span
+                                                                            t-field="o.partner_id.mobile" />
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td
+                                                                    style="padding: 0px 10px 0px 20px; width: 70px; vertical-align: top;">
+                                                                    <p class="labelku">Pengirim</p>
+                                                                </td>
+                                                                <td
+                                                                    style="width: 10px; padding-top:0px;vertical-align: top;">
+                                                                    <p class="labelku">:</p>
+                                                                </td>
+                                                                <td
+                                                                    style="padding: 0px 10px 0px 10px; height: 50px;vertical-align: top;">
+                                                                    <p>
+                                                                        <span
+                                                                            t-field="o.sale_id.user_id" />
+                                                                        <br />
+                                                                        <span
+                                                                            t-field="o.sale_id.company_id.name" />
+                                                                        <br />
+                                                                        <span
+                                                                            t-field="o.sale_id.company_id.street" />
+                                                                        , &#160; <span
+                                                                            t-field="o.sale_id.company_id.city" />
+                                                                        , &#160; <span
+                                                                            t-field="o.sale_id.company_id.state_id" />
+                                                                        <br />
+                                                                        TELP <span
+                                                                            t-field="o.sale_id.company_id.phone" />
+                                                                        - HP <span
+                                                                            t-field="o.sale_id.user_id.mobile" />
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                        <hr size="1"
+                                                            style="border-top: 2px dashed #000000;background-color: #fff;margin:5px" />
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <table style="width: 100%; border: 0;">
+                                                            <tr>
+                                                                <!-- Left Column -->
+                                                                <td
+                                                                    style="width: 50%; vertical-align: top; padding-right: 10px;">
+                                                                    <table style="width: 100%;"
+                                                                        border="0">
+                                                                        <tr>
+                                                                            <td
+                                                                                style="width:50%;padding-left:20px;font-weight: bold;font-size: 16px;">
+                                                                                Tanggal Kirim
+                                                                            </td>
+                                                                            <td
+                                                                                style="width:3%;font-weight: bold;font-size: 16px;">
+                                                                                :</td>
+                                                                            <td
+                                                                                style="width:67%;font-size: 16px;">
+                                                                                <span
+                                                                                    t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')" />
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td
+                                                                                style="width:30%;padding-left:20px;font-weight: bold;font-size: 16px;">
+                                                                                No. SO
+                                                                            </td>
+                                                                            <td
+                                                                                style="width:3%;font-weight: bold;font-size: 16px;">
+                                                                                :</td>
+                                                                            <td
+                                                                                style="width:67%;font-size: 16px;">
+                                                                                <span
+                                                                                    t-field="o.origin" />
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td
+                                                                                style="width:30%;padding-left:20px;font-weight: bold;font-size: 16px;">
+                                                                                Jasa Kirim
+                                                                            </td>
+                                                                            <td
+                                                                                style="width:3%;font-weight: bold;font-size: 16px;">
+                                                                                :</td>
+                                                                            <td
+                                                                                style="width:67%;font-size: 16px;">
+                                                                                <span
+                                                                                    t-field="o.x_kurir" />
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </td>
+
+                                                                <!-- Right Column -->
+                                                                <t t-if="o.safetiness != 'none'">
+                                                                    <td
+                                                                        style="width: 50%; vertical-align: top; padding-left: 5px;">
+                                                                        <table style="width: 100%;"
+                                                                            border="0">
+                                                                            <tr>
+                                                                                <td
+                                                                                    style="font-weight: bold;font-size: 16px;">
+                                                                                    Tambahan:
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td
+                                                                                    style="background-color: red; font-size: 18px; font-weight: bold; color: white; text-align: center; padding: 3px 3px; border-radius: 3px;">
+                                                                                    <t
+                                                                                        t-if="o.safetiness == 'insurance'">
+                                                                                        Asuransi</t>
+                                                                                    <t
+                                                                                        t-elif="o.safetiness == 'wooden_packing'">Packing
+                                                                                        Kayu</t>
+                                                                                    <t
+                                                                                        t-elif="o.safetiness == 'both_insurance_wood_packing'">Asuransi
+                                                                                        dan Packing
+                                                                                        Kayu</t>
+                                                                                </td>
+                                                                            </tr>
+                                                                        </table>
+                                                                    </td>
+                                                                </t>
+                                                            </tr>
+                                                        </table>
+
+                                                    </td>
+                                                </tr>
+                                                <tr>
+
+                                                    <td
+                                                        style="padding-left:20px;padding-right:20px;padding-top:20px;">
+                                                        <div
+                                                            style="border:1px solid black;margin-bottom:10px;">
+                                                            <table class="tb1"
+                                                                style="width:100%;border: 1px solid black!important;">
+                                                                <tr>
+                                                                    <th
+                                                                        style="padding:3px 5px;background:#000000;color: white;width: 75%;text-align:left">
+                                                                        Deskripsi
+                                                                    </th>
+                                                                    <th
+                                                                        style="padding:3px 5px;background:#000000;color: white;width: 5%;text-align:center">
+                                                                        QTY
+                                                                    </th>
+                                                                    <th
+                                                                        style="padding:3px 5px;background:#000000;color: white;width: 20%;text-align:;center">
+                                                                        Carton
+                                                                    </th>
+                                                                </tr>
+                                                                <t t-set="qty" t-value="0" />
+                                                                <tr t-foreach="data['products']"
+                                                                    t-as="ml">
+                                                                    <td
+                                                                        t-if="ml['to_print'] == True"
+                                                                        style="padding:3px;text-align:left;width: 75%">
+                                                                        <t t-set="qty"
+                                                                            t-value="qty - 1" />
+                                                                        <span
+                                                                            t-if="ml['to_print'] == True"
+                                                                            t-esc="ml['default_code']" />
+                                                                    </td>
+                                                                    <td
+                                                                        t-if="ml['to_print'] == True"
+                                                                        style="padding:3px;text-align:center;width: 5%">
+                                                                        <span
+                                                                            t-if="ml['to_print'] == True"
+                                                                            t-esc="ml['qty']" />
+                                                                    </td>
+                                                                    <td
+                                                                        t-if="ml['to_print'] == True"
+                                                                        style=" padding:3px;text-align:center;width: 20%">
+                                                                        <span
+                                                                            t-esc="data['page_from']" />
+                                                                        of <span
+                                                                            t-esc="data['page_to']" />
+                                                                    </td>
+                                                                    <!-- <td t-if="ml['to_print'] ==
+                                                                    False"
+                                                                    style="text-align:right;width:
+                                                                    20%">
+                                                                        of
+                                                                    </td> -->
+                                                                </tr>
+                                                                <!-- <t t-if="len(data['products'])
+                                                                &lt; 15">
+                                                                    <tr t-foreach="range(15 - len(data['products']))" t-as="i">
+                                                                        <td style="padding:3px;text-align:center;width: 75%"></td>
+                                                                        <td style="padding:3px;text-align:center;width: 5%"></td>
+                                                                        <td style=" padding:3px;text-align:center;width: 20%"></td>
+                                                                    </tr>
+                                                                </t> -->
+                                                                <tr>
+                                                                    <t t-set="qty" t-value="0" />
+                                                                    <t t-foreach="data['products']"
+                                                                        t-as="ml">
+                                                                        <t
+                                                                            t-if="ml['to_print'] == True">
+                                                                            <t t-set="qty"
+                                                                                t-value="qty+ml['qty']" />
+                                                                        </t>
+                                                                    </t>
+                                                                    <td
+                                                                        style=" padding:3px;text-align:center;width: 100px">
+                                                                        <b>Total</b>
+                                                                    </td>
+                                                                    <td
+                                                                        style=" padding:3px;text-align:center;width: 100px">
+                                                                        <b>
+                                                                            <t t-esc="qty" />
+                                                                        </b>
+                                                                    </td>
+                                                                    <td
+                                                                        style="padding:3px;text-align:center;width: 100px"></td>
+                                                                </tr>
+                                                            </table>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2"
+                                            style="text-align: center; padding: 5px; background-color: #000000;">
+                                            <p
+                                                style="font-size: 50; font-weight: bold;letter-spacing: 1px; color: #fff;">
+                                                CAUTION
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="text-align: center; padding: 5px;">
+                                            <![CDATA[<img  src="/agi_report/static/src/img/caution.png" alt="" width="380px"/>]]>
+                                            <!-- <img src="caution.png" alt="" width="380px"/> -->
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2"
+                                            style="text-align: center; padding: 5px; background-color: #000000;">
+                                            <p style="font-size: 24; color: #fff;">www.orimax.co.id</p>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </body>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>
