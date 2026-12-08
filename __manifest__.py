@@ -8,8 +8,10 @@
         'base',
         'account',
         'sale',
+        'purchase',
         'stock',
         'web',
+        'purchase_request_telegram_notify',
     ],
     'data': [
         'security/ir.model.access.csv',
