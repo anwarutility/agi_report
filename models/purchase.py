@@ -6,7 +6,7 @@ try:
 except ImportError:
     requests = None
 
-from odoo import _, api, fields, models
+from odoo import _, api, models
 from odoo.tools import format_amount
 
 _logger = logging.getLogger(__name__)
@@ -16,25 +16,6 @@ DEFAULT_PO_APPROVER_LOGIN = "anwarwijaya"
 
 class PurchaseOrder(models.Model):
     _inherit = "purchase.order"
-
-    date_order_year = fields.Char(
-        string="Year of Order", compute="_compute_date_order_year", store=True
-    )
-    current_date = fields.Char(
-        string="Current Date", compute="_compute_current_date"
-    )
-
-    @api.depends("date_order")
-    def _compute_date_order_year(self):
-        for order in self:
-            if order.date_order:
-                order.date_order_year = order.date_order.strftime("%Y")
-            else:
-                order.date_order_year = False
-
-    def _compute_current_date(self):
-        for record in self:
-            record.current_date = fields.Date.today().strftime("%d %B %Y")
 
     def write(self, vals):
         prev_state = {rec.id: rec.state for rec in self}
