@@ -17,6 +17,28 @@ DEFAULT_PO_APPROVER_LOGIN = "anwarwijaya"
 class PurchaseOrder(models.Model):
     _inherit = "purchase.order"
 
+    def button_confirm(self):
+        return super(
+            PurchaseOrder, self.with_context(agi_confirm_flow=True)
+        ).button_confirm()
+
+    def _approval_allowed(self):
+        self.ensure_one()
+        approver_login = (
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param(
+                "agi_report.po_approver_login",
+                default=DEFAULT_PO_APPROVER_LOGIN,
+            )
+        )
+        if self.env.context.get("agi_confirm_flow"):
+            if approver_login and self.env.user.login != approver_login:
+                return False
+        if approver_login and self.env.user.login == approver_login:
+            return True
+        return super()._approval_allowed()
+
     def write(self, vals):
         prev_state = {rec.id: rec.state for rec in self}
         res = super().write(vals)
