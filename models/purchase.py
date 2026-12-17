@@ -7,6 +7,7 @@ except ImportError:
     requests = None
 
 from odoo import _, api, models
+from odoo.exceptions import UserError
 from odoo.tools import format_amount
 
 _logger = logging.getLogger(__name__)
@@ -17,14 +18,8 @@ DEFAULT_PO_APPROVER_LOGIN = "anwarwijaya"
 class PurchaseOrder(models.Model):
     _inherit = "purchase.order"
 
-    def button_confirm(self):
-        return super(
-            PurchaseOrder, self.with_context(agi_confirm_flow=True)
-        ).button_confirm()
-
-    def _approval_allowed(self):
-        self.ensure_one()
-        approver_login = (
+    def _get_po_approver_login(self):
+        return (
             self.env["ir.config_parameter"]
             .sudo()
             .get_param(
@@ -32,12 +27,29 @@ class PurchaseOrder(models.Model):
                 default=DEFAULT_PO_APPROVER_LOGIN,
             )
         )
-        if self.env.context.get("agi_confirm_flow"):
-            if approver_login and self.env.user.login != approver_login:
-                return False
-        if approver_login and self.env.user.login == approver_login:
-            return True
+
+    def _approval_allowed(self):
+        self.ensure_one()
+        approver_login = self._get_po_approver_login()
+        if approver_login:
+            return self.env.user.login == approver_login
         return super()._approval_allowed()
+
+    def button_approve(self, force=False):
+        approver_login = self._get_po_approver_login()
+        if (
+            not force
+            and approver_login
+            and self.env.user.login != approver_login
+        ):
+            raise UserError(
+                _(
+                    "Hanya Manager SCM (%s) yang berhak melakukan approval "
+                    "Purchase Order ini."
+                )
+                % approver_login
+            )
+        return super().button_approve(force=force)
 
     def write(self, vals):
         prev_state = {rec.id: rec.state for rec in self}
