@@ -112,12 +112,31 @@ class PurchaseOrder(models.Model):
         item_lines = []
         product_lines = self.order_line.filtered(lambda l: not l.display_type)
         for line in product_lines[:5]:
+            product_name = (
+                line.product_id.display_name
+                if line.product_id
+                else (line.name or "-").splitlines()[0]
+            )
+            qty_str = (
+                "%g" % line.product_qty
+                if line.product_qty == int(line.product_qty)
+                else "%.2f" % line.product_qty
+            )
+            uom_str = self._escape_html(line.product_uom.name or "")
+            price_unit_str = format_amount(
+                self.env, line.price_unit, self.currency_id
+            )
+            subtotal_str = format_amount(
+                self.env, line.price_subtotal, self.currency_id
+            )
             item_lines.append(
-                "• %s (%s %s)"
+                "• %s\n  Qty: %s %s × %s = %s"
                 % (
-                    self._escape_html(line.name or line.product_id.display_name),
-                    line.product_qty,
-                    self._escape_html(line.product_uom.name or ""),
+                    self._escape_html(product_name),
+                    qty_str,
+                    uom_str,
+                    self._escape_html(price_unit_str),
+                    self._escape_html(subtotal_str),
                 )
             )
         if len(product_lines) > 5:
